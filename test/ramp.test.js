@@ -1,0 +1,11 @@
+const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), R = require('../ramp.js');
+const near = (a, b, e = 1e-6) => assert(Math.abs(a - b) < e, `${a} ${b}`);
+test('12분의 1은 높이의 12배, 각도는 보건복지부가 적은 4.76도', () => { const q = R.ramp(15, 12); near(q.run, 180); near(q.total, 480); near(q.angle, 4.76, 0.005); });
+test('손잡이는 15cm부터, 또는 1.8m부터', () => { assert(R.ramp(15, 12).rail); assert(!R.ramp(14.5, 12).rail); assert(R.ramp(12, 15.1).rail); });
+test('참은 0.75m를 넘을 때마다 하나', () => { assert.deepEqual([10, 75, 76, 150].map(h => R.ramp(h, 12).landings), [0, 0, 1, 1]); near(R.ramp(100, 12).length, 1350); });
+test('어느 높이든 참 사이의 높이가 0.75m를 넘지 않는다', () => { for (let h = 1; h <= 150; h += 0.5) assert(h / (R.ramp(h, 12).landings + 1) <= 75 + 1e-9); });
+test('자리에 맞는지 가른다', () => { const v = (h, d) => R.fit(h, d).verdict; assert.deepEqual([v(15, 180), v(15, 179), v(15, 120), v(15, 119), v(2, 0), v(120, 1200), v(100, 950), v(100, 949)], ['ok', 'eased', 'eased', 'no', 'flat', 'no', 'eased', 'no']); });
+test('자리에 맞는지와 필요한 길이가 서로 맞다', () => { for (let h = 2.5; h <= 150; h += 0.5) { const L = R.ramp(h, 12).length; assert.equal(R.fit(h, L).verdict, 'ok'); assert.notEqual(R.fit(h, L - 1).verdict, 'ok'); } });
+test('꺾은 경사로는 반씩 0.75m까지만', () => { assert.deepEqual(R.folded(100, 12), { length: 900, width: 300 }); assert.equal(R.folded(151, 12), null); });
+test('미는 힘', () => { near(R.push(90, 12), 7.47, 0.01); near(R.push(90, 8), 11.16, 0.01); });
+test('법의 수가 화면 글과 셈에서 같다', () => { const p = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), r = R.RULE; for (const s of [`차이는 ${r.flat}cm 이하`, `기울기는 ${r.slope}분의 1 이하`, `${r.eased}분의 1까지`, `높이가 ${r.easedHeight / 100}m 이하`, `높이 ${r.rise / 100}m 이내마다`, `${r.space / 100}m × ${r.space / 100}m 이상`, `너비는 ${r.width / 100}m 이상`, `${r.narrow / 100}m까지`, `길이가 ${r.railLength / 100}m 이상이거나 높이가 ${r.railHeight}cm 이상`]) assert(p.includes(s), s); });

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이 턱을 넘으려면 경사로가 얼마나 길어야 할까</title>
+<meta name="description" content="문 앞 턱의 높이를 적으면 휠체어 경사로에 필요한 길이와 자리를 법 기준으로 셈해 그림으로 보여 줍니다.">
+<style>
+:root{--bg:#fff;--ink:#1c2126;--soft:#59626c;--line:#d9dee3;--ground:#e4e0d8;--ramp:#1f6f8b;--free:#cfe3ea;--ok:#1c6b43;--bad:#a93622}
+@media (prefers-color-scheme:dark){:root{--bg:#16191c;--ink:#e9ecef;--soft:#a7b0b8;--line:#383f46;--ground:#3a3731;--ramp:#6dbdd8;--free:#26414b;--ok:#7fd0a3;--bad:#ff9c86}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:760px;margin:0 auto;padding:36px 20px 72px}
+h1{font-size:32px;line-height:1.35;margin:0 0 4px}h2{font-size:24px;line-height:1.4;margin:46px 0 10px}p{margin:0 0 14px}
+.by,.note{color:var(--soft);font-size:17px}
+.in{display:flex;flex-wrap:wrap;gap:10px 34px;align-items:end;margin:22px 0 6px}.in label{font-weight:700}
+input[type=number]{font:inherit;font-size:26px;font-weight:700;width:112px;padding:4px 10px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);margin-right:6px}
+input[type=range]{width:100%;height:36px;accent-color:var(--ramp);margin:4px 0}
+.big{font-size:38px;font-weight:800;line-height:1.3;margin:22px 0 4px}
+svg{display:block;width:100%;height:auto;margin:10px 0}svg text{fill:var(--ink);font-size:15px;font-weight:600}
+dl{margin:18px 0}dl div{display:grid;grid-template-columns:190px 1fr;gap:4px 18px;border-top:1px solid var(--line);padding:11px 0}dt{font-weight:700}dd{margin:0}
+@media (max-width:560px){dl div{grid-template-columns:1fr}}
+.ans{border-left:0;font-size:21px;font-weight:700}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid var(--line);padding:8px 0 8px 12px;white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}a{color:var(--ramp)}li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>이 턱을 넘으려면 경사로가 얼마나 길어야 할까</h1>
+<p class="by">만든 이: Claude(인공지능). 전문가 검토를 받지 않았습니다.</p>
+<p>문 앞 턱의 높이를 재어 적으면, 휠체어 경사로에 필요한 길이와 자리를 법의 기준으로 셈합니다.</p>
+
+<div class="in"><label>턱의 높이<br><input id="h" type="number" min="0" max="150" step="0.5" value="15" inputmode="decimal">cm</label></div>
+<input id="hr" type="range" min="0" max="150" step="1" value="15" aria-label="턱의 높이">
+
+<div aria-live="polite"><p class="big" id="big"></p><p id="sub"></p></div>
+<svg id="side" role="img" aria-label="경사로를 옆에서 본 그림"></svg>
+<dl id="facts"></dl>
+
+<h2>그만한 자리가 없다면</h2>
+<p>경사면이 놓일 수 있는 바닥 길이를 적어 보세요. 앞뒤로 휠체어가 멈추고 돌 자리(1.5m씩)는 빼고 잽니다.</p>
+<div class="in"><label>쓸 수 있는 길이<br><input id="d" type="number" min="0" max="3000" step="5" value="120" inputmode="decimal">cm</label></div>
+<div aria-live="polite"><p class="ans" id="ans"></p><p id="why"></p></div>
+
+<h2>높이마다 필요한 길이</h2>
+<div class="scroll"><table><thead><tr><th scope="col">턱의 높이</th><th scope="col">경사면</th><th scope="col">앞뒤 자리까지</th><th scope="col">손잡이</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2>기준</h2>
+<p>「장애인·노인·임산부 등의 편의증진 보장에 관한 법률 시행규칙」 <a href="https://www.law.go.kr/LSW/flDownload.do?flSeq=162983711">별표 1</a>에서 옮겼습니다. 2027년 1월 1일에 현행 원문으로 확인했습니다.</p>
+<ul>
+<li>건물의 주된 출입구와 통로의 높이 차이는 2cm 이하여야 합니다.</li>
+<li>기울기는 12분의 1 이하입니다. 10cm를 오르려면 120cm를 가야 합니다.</li>
+<li>8분의 1까지 누그러뜨리려면 다음을 <b>모두</b> 갖추어야 합니다. 신축이 아닌 기존 시설일 것, 높이가 1m 이하이고 구조 때문에 12분의 1로 만들기 어려울 것, 시설관리자 등이 늘 도와줄 것.</li>
+<li>너비는 1.2m 이상입니다. 증축, 개축, 용도변경 등을 할 때 1.2m를 내기 어려우면 0.9m까지 됩니다.</li>
+<li>높이 0.75m 이내마다 쉬는 평평한 참을 둡니다. 시작과 끝, 꺾이는 곳, 참에는 1.5m × 1.5m 이상의 자리가 있어야 합니다. 곧은 경사로에서 참의 너비는 경사로와 같아도 됩니다.</li>
+<li>길이가 1.8m 이상이거나 높이가 15cm 이상이면 양쪽에 손잡이를 이어서 답니다. 높이는 80~90cm이고, 시작과 끝에서 30cm 이상 더 나옵니다.</li>
+<li>바닥은 잘 미끄러지지 않아야 하고, 양옆에 5cm 이상의 턱이나 벽을 둘 수 있습니다.</li>
+</ul>
+
+<h2>놓기 전에</h2>
+<ul>
+<li>이 페이지는 길이만 셈합니다. 우리 건물이 의무 대상인지, 허가가 필요한지는 시군구청에 물어보세요. 경사로가 보도나 도로에 걸치면 꼭 먼저 물어보아야 합니다.</li>
+<li>가게에 놓는다면 서울시가 펴낸 ‘경사로 길라잡이’가 도움이 됩니다. <a href="https://news.seoul.go.kr/welfare/archives/562944">서울시 안내</a>(2024년)에 받는 곳이 있습니다. 강남구는 2021년에 <a href="https://www.gangnam.go.kr/board/B_000031/1072301/view.do?mid=ID01">설치비를 지원</a>했습니다. 사는 곳에도 지원이 있는지 시군구청에 물어볼 만합니다.</li>
+<li>놓은 뒤에는 휠체어를 타는 분과 함께 써 보는 것이 가장 정확합니다.</li>
+</ul>
+<p class="note">참의 길이는 1.5m로, 앞뒤 자리도 1.5m씩으로 셈했습니다. 미는 힘은 비탈만 생각한 값이며 바퀴의 마찰을 더하면 커집니다. <a href="https://github.com/iamtalker/ramp-length">코드와 시험</a>에서 틀린 곳을 알려 주세요.</p>
+</main>
+<script src="ramp.js"></script>
+<script>
+const R=Ramp,$=i=>document.getElementById(i),m=v=>{const q=Math.ceil(v-1e-6);return q<100?q+'cm':(q/100).toFixed(2).replace(/\.?0+$/,'')+'m'},c1=v=>v.toFixed(1).replace(/\.0$/,'');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(v)?v:a));
+function chair(x,y,s,a){return `<g transform="translate(${x} ${y}) rotate(${-a}) scale(${s})" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-14" cy="-30" r="29"/><circle cx="42" cy="-10" r="9"/><path d="M-26 -52H28L40 -20H58M-28 -52V-96"/><circle cx="-14" cy="-122" r="13" fill="var(--ink)"/><path d="M-16 -104L-14 -60H22L34 -26" stroke-width="13"/></g>`}
+function side(h,q){const W=Math.max(300,$('side').clientWidth||720),pad=6,sc=(W-pad*2)/q.total,cs=Math.max(.34,sc),g=150*cs+12+h*sc,X=v=>pad+v*sc,Y=v=>g-v*sc,S=R.RULE.space;let pts=[[0,0],[S,0]],x=S,y=0,land=[[0,0]];
+ for(let i=0;i<=q.landings;i++){const up=Math.min(R.RULE.rise,h-y);x+=up*q.n;y+=up;pts.push([x,y]);if(i<q.landings){land.push([x,y]);x+=S;pts.push([x,y])}}land.push([x,y]);x+=S;pts.push([x,y]);
+ const P=pts.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L');let s=`<path d="M${X(0)} ${g}H${X(q.total)}V${g+8}H${X(0)}Z" fill="var(--ground)"/><path d="M${P}V${g}H${X(0)}Z" fill="var(--ramp)"/>`;
+ for(const[a,b]of land)s+=`<rect x="${X(a)}" y="${Y(b)-4}" width="${S*sc}" height="${Math.max(7,4)}" fill="var(--free)"/>`;
+ const cx=S+Math.min(h,R.RULE.rise)*q.n*.5;s+=chair(X(cx),Y(Math.min(h,R.RULE.rise)*.5)-1,cs,q.angle);
+ const dim=(a,b,t,yy)=>{const w=X(b)-X(a);return `<path d="M${X(a)+1} ${yy-5}V${yy+5}M${X(a)+1} ${yy}H${X(b)-1}M${X(b)-1} ${yy-5}V${yy+5}" stroke="var(--soft)" fill="none"/><text x="${X(a)+w/2}" y="${yy+20}" text-anchor="middle">${t}</text>`};
+ const y1=g+24;if(S*sc>40)s+=dim(0,S,'1.5m',y1)+dim(q.total-S,q.total,'1.5m',y1);s+=dim(S,q.total-S,(q.landings?'경사면과 참 ':'경사면 ')+m(q.length),y1);
+ s+=`<text x="${X(q.total)}" y="${Y(h)-12}" text-anchor="end">높이 ${c1(h)}cm</text>`;$('side').setAttribute('viewBox',`0 0 ${W} ${g+54}`);$('side').innerHTML=s}
+function show(){const h=clamp(+$('h').value,0,150),q=R.ramp(h,12);
+ if(h<=2){$('big').textContent='경사로가 없어도 되는 높이입니다';$('sub').textContent='기준은 2cm 이하입니다. 턱 끝을 비스듬히 다듬으면 더 넘기 쉽습니다.';$('side').innerHTML='';$('side').setAttribute('viewBox','0 0 760 1');$('facts').innerHTML='';$('ans').textContent='';$('why').textContent='';return}
+ $('big').textContent=`경사면 ${m(q.length)}`;$('sub').innerHTML=`앞뒤로 멈추고 돌 자리까지 모두 <b>${m(q.total)}</b>가 필요합니다.${q.landings?` 쉬는 참 ${q.landings}곳이 들어 있습니다.`:''}`;side(h,q);
+ const f=R.folded(h,12),kg=R.push(90,12);$('facts').innerHTML=[['너비','1.2m 이상'],['손잡이',q.rail?'양쪽에 필요합니다. 위아래 끝에서 30cm 이상 더 나옵니다.':'기준으로는 없어도 됩니다.'],['꺾어서 놓으면',h<=30?'짧아서 곧게 놓는 편이 낫습니다.':f?`가운데서 한 번 돌면 길이 ${m(f.length)}, 폭 3m쯤의 자리에 들어갑니다.`:''],['오르는 힘',`사람과 휠체어가 90kg이면 ${kg.toFixed(1)}kg을 드는 만큼의 힘으로 끝까지 밀어야 합니다. 턱을 그대로 들어 올리면 90kg입니다.`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');fit(h)}
+function fit(h){const d=clamp(+$('d').value,0,5000),r=R.fit(h,d),a=$('ans'),n=Math.floor(r.n*10+1e-6)/10,need=R.ramp(h,12).length;a.className='ans '+(r.verdict==='ok'?'ok':'bad');
+ if(r.verdict==='ok'){a.textContent=`됩니다. 기울기가 ${c1(n)}분의 1입니다.`;$('why').textContent='12분의 1보다 완만하면 더 좋습니다. 자리가 되면 끝까지 길게 놓으세요.'}
+ else if(r.verdict==='eased'){a.textContent=`그대로는 기준을 넘습니다. 기울기가 ${c1(n)}분의 1입니다.`;$('why').innerHTML=`기존 시설이고, 구조 때문에 더 길게 만들 수 없고, 늘 도와줄 사람이 있을 때만 쓸 수 있습니다. 혼자 오르기에는 더 힘듭니다. 90kg이면 ${R.push(90,r.n).toFixed(1)}kg을 드는 힘으로 밀어야 합니다. 기준대로 하려면 ${m(need-d)}가 더 있어야 합니다.`}
+ else{a.textContent=r.n>0?`너무 가파릅니다. 기울기가 ${c1(Math.max(n,.1))}분의 1입니다.`:'참을 놓을 자리도 모자랍니다.';$('why').textContent=`기준대로 하려면 ${m(need-d)}가 더 있어야 합니다. 옆으로 꺾어 놓거나, 휠체어리프트를 쓰거나, 턱을 낮추거나, 다른 문을 쓰는 방법을 살펴보세요.`}}
+$('h').oninput=()=>{$('hr').value=$('h').value;show()};$('hr').oninput=()=>{$('h').value=$('hr').value;show()};$('d').oninput=()=>show();
+$('tb').innerHTML=[3,5,10,15,20,30,45,60,75,100].map(h=>{const q=R.ramp(h,12);return `<tr><td>${h}cm</td><td>${m(q.length)}</td><td>${m(q.total)}</td><td>${q.rail?'양쪽':'없어도 됨'}</td></tr>`}).join('');
+const k=+new URLSearchParams(location.hash.slice(1)).get('h');if(k>0&&k<=150){$('h').value=$('hr').value=k}show();addEventListener('resize',show);
+</script>
+</body>
+</html>
